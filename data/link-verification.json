@@ -1,0 +1,130 @@
+{
+  "checkedAt": "2026-12-08T22:41:29.581Z",
+  "previousCheckedAt": "2026-11-24T21:49:27.708Z",
+  "method": "GET com seguimento de redirecionamento; oEmbed para vídeos do YouTube",
+  "caveat": "Um status 200 confirma que a página respondeu, não que exista uma aula específica, duração ou transcrição naquele endereço.",
+  "results": {
+    "https://developers.figma.com/": {
+      "url": "https://developers.figma.com/",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:40:54.986Z",
+      "httpStatus": 200,
+      "title": "Figma Developer Docs | Developer Docs",
+      "status": "ok"
+    },
+    "https://help.figma.com/hc/pt-br": {
+      "url": "https://help.figma.com/hc/pt-br",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:40:56.150Z",
+      "httpStatus": 200,
+      "title": "Figma Learn - Central de ajuda",
+      "status": "ok"
+    },
+    "https://learnenglish.britishcouncil.org/free-resources/grammar": {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:40:56.664Z",
+      "httpStatus": 200,
+      "title": "Grammar | LearnEnglish",
+      "status": "ok"
+    },
+    "https://www.businessenglishpod.com/business-english-podcast-lessons/": {
+      "url": "https://www.businessenglishpod.com/business-english-podcast-lessons/",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:40:56.839Z",
+      "status": "broken",
+      "httpStatus": null,
+      "error": "fetch failed",
+      "manual": {
+        "confirmedAt": "2026-11-24",
+        "outcome": "inaccessible",
+        "how": "aberto no navegador, inclusive a raiz do domínio",
+        "note": "O domínio inteiro responde 403 'You don't have permission to access this resource', também em navegador real. Pode ser bloqueio regional e não um site fora do ar."
+      },
+      "automatedStatus": "unreachable",
+      "verifiedBy": "manual",
+      "note": "O domínio inteiro responde 403 'You don't have permission to access this resource', também em navegador real. Pode ser bloqueio regional e não um site fora do ar.",
+      "title": null
+    },
+    "https://www.figma.com/community": {
+      "url": "https://www.figma.com/community",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:41:21.043Z",
+      "httpStatus": 405,
+      "title": null,
+      "status": "ok",
+      "manual": {
+        "confirmedAt": "2026-11-24",
+        "outcome": "accessible",
+        "how": "aberto no navegador",
+        "note": "Carrega a Figma Community normalmente. O 405 com tela de verificação humana atinge apenas acesso automatizado."
+      },
+      "automatedStatus": "blocked",
+      "verifiedBy": "manual",
+      "note": "Carrega a Figma Community normalmente. O 405 com tela de verificação humana atinge apenas acesso automatizado."
+    },
+    "https://www.figma.com/release-notes/": {
+      "url": "https://www.figma.com/release-notes/",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:41:21.246Z",
+      "httpStatus": 200,
+      "title": "Figma product news and release notes",
+      "status": "ok"
+    },
+    "https://www.oxfordonlineenglish.com/": {
+      "url": "https://www.oxfordonlineenglish.com/",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:41:21.719Z",
+      "retried": true,
+      "httpStatus": 502,
+      "title": null,
+      "status": "ok",
+      "manual": {
+        "confirmedAt": "2026-11-24",
+        "outcome": "accessible",
+        "how": "aberto no navegador",
+        "note": "A página carrega normalmente e redireciona para oxfordonlineenglish.com sem o www. O 502 aparece só para cliente automatizado."
+      },
+      "automatedStatus": "server-error",
+      "verifiedBy": "manual",
+      "note": "A página carrega normalmente e redireciona para oxfordonlineenglish.com sem o www. O 502 aparece só para cliente automatizado."
+    },
+    "https://www.youtube.com/@BusinessEnglishPod": {
+      "url": "https://www.youtube.com/@BusinessEnglishPod",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:41:26.595Z",
+      "httpStatus": 200,
+      "title": null,
+      "status": "ok"
+    },
+    "https://www.youtube.com/@Figma": {
+      "url": "https://www.youtube.com/@Figma",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:41:27.478Z",
+      "httpStatus": 200,
+      "title": null,
+      "status": "ok"
+    },
+    "https://www.youtube.com/@bbclearningenglish": {
+      "url": "https://www.youtube.com/@bbclearningenglish",
+      "scope": "general",
+      "checkedAt": "2026-12-08T22:41:28.057Z",
+      "httpStatus": 200,
+      "title": null,
+      "status": "ok"
+    },
+    "https://www.youtube.com/watch?v=fzIxD1jXn44": {
+      "url": "https://www.youtube.com/watch?v=fzIxD1jXn44",
+      "scope": "specific",
+      "checkedAt": "2026-12-08T22:41:28.598Z",
+      "httpStatus": 200,
+      "title": "Presentations in English - How to Give a Presentation - Business English",
+      "status": "ok",
+      "youtube": {
+        "available": true,
+        "title": "Presentations in English - How to Give a Presentation - Business English",
+        "author": "Oxford Online English"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_sobre": "Conferências feitas à mão em um navegador real, para os casos em que a checagem automatizada é inconclusiva (403, 405, 502, desafio de robô). O verificador mescla este arquivo ao resultado automatizado e nunca o sobrescreve.",
+  "_campos": {
+    "confirmedAt": "data da conferência manual (YYYY-MM-DD)",
+    "outcome": "accessible | inaccessible",
+    "how": "como foi conferido",
+    "note": "o que foi observado, em uma frase"
+  },
+  "checks": {
+    "https://www.oxfordonlineenglish.com/": {
+      "confirmedAt": "2026-11-24",
+      "outcome": "accessible",
+      "how": "aberto no navegador",
+      "note": "A página carrega normalmente e redireciona para oxfordonlineenglish.com sem o www. O 502 aparece só para cliente automatizado."
+    },
+    "https://www.figma.com/community": {
+      "confirmedAt": "2026-11-24",
+      "outcome": "accessible",
+      "how": "aberto no navegador",
+      "note": "Carrega a Figma Community normalmente. O 405 com tela de verificação humana atinge apenas acesso automatizado."
+    },
+    "https://www.businessenglishpod.com/business-english-podcast-lessons/": {
+      "confirmedAt": "2026-11-24",
+      "outcome": "inaccessible",
+      "how": "aberto no navegador, inclusive a raiz do domínio",
+      "note": "O domínio inteiro responde 403 'You don't have permission to access this resource', também em navegador real. Pode ser bloqueio regional e não um site fora do ar."
+    }
+  }
+}

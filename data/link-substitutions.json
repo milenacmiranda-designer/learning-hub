@@ -1,0 +1,17 @@
+{
+  "_sobre": "Substituições de links inacessíveis. Os arquivos em roadmaps/ NÃO são alterados: o endereço original fica registrado aqui e em cada recurso, e a interface mostra que aquele material é um substituto. Para voltar ao original, basta remover a entrada e rodar npm run verify:links.",
+  "_campos": {
+    "replacement": "endereço que passa a ser usado",
+    "reason": "por que o original saiu",
+    "rationale": "por que este substituto e não outro",
+    "substitutedAt": "data da decisão (YYYY-MM-DD)"
+  },
+  "substitutions": {
+    "https://www.businessenglishpod.com/business-english-podcast-lessons/": {
+      "replacement": "https://www.youtube.com/@BusinessEnglishPod",
+      "reason": "O domínio responde 403 em todo o site, inclusive na raiz e em navegador real. Possível bloqueio regional.",
+      "rationale": "Canal oficial do mesmo produtor no YouTube (UCIiFsAO2Gh_vu8OStpjl16A), com as mesmas aulas de Business English em áudio e vídeo, acessível daqui.",
+      "substitutedAt": "2026-11-24"
+    }
+  }
+}

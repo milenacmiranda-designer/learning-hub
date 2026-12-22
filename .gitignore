@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-artifact
+.vite
+.vercel
+*.local
+*.tsbuildinfo
+.env*
+.claude/
+docs/PROMPT-MESTRE.md

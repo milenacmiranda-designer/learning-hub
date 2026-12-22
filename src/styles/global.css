@@ -1,0 +1,1021 @@
+@import 'tailwindcss';
+
+/* Fonte servida pelo próprio app, sem depender da API do Google. Variável: um
+   arquivo cobre de 400 a 700. Licença SIL OFL 1.1. */
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/google-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/google-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ===========================================================================
+   Learning Hub — design tokens
+   Calibrados visualmente pela referência assets/dashboard-aprovado.png.
+   Fonte: Google Sans, em src/assets/fonts, fallback Arial.
+
+   Atenção de manutenção: tudo que for estilo de elemento vai em @layer base.
+   Regra fora de camada vence qualquer utilitário do Tailwind (que mora em
+   @layer utilities), e foi assim que `button { color: inherit }` chegou a
+   apagar o texto branco dos botões escuros.
+   =========================================================================== */
+
+@theme {
+  --font-sans: 'Google Sans', Arial, sans-serif;
+
+  /* Limiar de desktop do próprio brief: a partir de 1200px o dashboard usa
+     duas colunas 65/35. O `xl` do Tailwind (1280px) deixava uma faixa de
+     80px em coluna única sem necessidade. */
+  --breakpoint-desk: 1200px;
+
+  --color-ink: #20231f;
+  --color-muted: #59615d;
+  --color-faint: #8b918e;
+
+  --color-navy: #171c34;
+  --color-pink: #eb246c;
+  --color-pink-accent: #f5538c;
+  --color-pink-soft: #fce4ed;
+  --color-pink-softer: #fdf1f5;
+
+  --color-sage: #a9c4b5;
+  --color-sage-soft: #d3e2d7;
+  --color-sage-softer: #edf4ef;
+  --color-green-dark: #234634;
+  --color-green-deep: #1b3426;
+
+  --color-surface: #fffcfd;
+  --color-surface-raised: #ffffff;
+  --color-background: #fff5f7;
+  --color-border: #e9e4e6;
+  --color-border-soft: #f1ecee;
+
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 6px 20px rgba(32, 35, 31, 0.045);
+  --shadow-raised: 0 10px 30px rgba(32, 35, 31, 0.08);
+  --shadow-float: 0 2px 8px rgba(32, 35, 31, 0.06);
+
+  /* As curvas nativas do CSS são fracas demais para interface. Estas
+     sobrescrevem `ease-out` e `ease-in-out` do Tailwind, então todo utilitário
+     existente passa a usar a curva boa sem precisar trocar classe. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Desacelera por mais tempo: usada quando o percurso precisa ser visto. */
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --shell-max: 1600px;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+/* De propósito fora de camada e com dois seletores. O claude.ai envolve a página
+   publicada num `body { font: 14px …; background: #fff }` sem camada, que vence
+   tudo em @layer base: o app inteiro aparecia em Arial, com a altura de linha e
+   o fundo errados. Nenhum utilitário do Tailwind é usado no body. */
+html body {
+  margin: 0;
+  font: 400 1rem / 1.5 var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-background);
+}
+
+@layer base {
+  html {
+    /* Página curta não tem barra de rolagem; sem reservar o lugar dela, o menu
+       pula para o lado na troca de página. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Textura rosa halftone fornecida, atrás dos cards, com uma camada branca
+     discreta por cima para chegar ao tom suave da referência final. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(rgba(255, 253, 254, 0.62), rgba(255, 253, 254, 0.62)),
+      url('./background-pink.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* Em telas estreitas o `cover` amplia muito o halftone; um véu branco mais
+     forte mantém a textura discreta como no desktop. */
+  @media (max-width: 767px) {
+    body::before {
+      background-image: linear-gradient(rgba(255, 253, 254, 0.76), rgba(255, 253, 254, 0.76)),
+        url('./background-pink.jpg');
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pink);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Utilitários de composição
+   -------------------------------------------------------------------------- */
+
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  .scroll-soft {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  .scroll-soft::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scroll-soft::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 999px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 100;
+    background: var(--color-green-deep);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+  }
+  .skip-link:focus {
+    left: 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
+
+@layer components {
+  /**
+   * Entrada da tela. Animação CSS (e não JS) de propósito: roda fora da main
+   * thread, então continua suave enquanto o React monta o resto.
+   * O atraso de cada bloco vem de --enter-delay, definido no componente.
+   */
+  .enter {
+    animation: enter 480ms var(--ease-glide) backwards;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  /**
+   * Entrada de qualquer página: os blocos sobem em cascata. Fica de fora quem
+   * já tem a própria entrada (dashboard) e os diálogos, que abrem depois.
+   */
+  .page-enter > :not(.enter, .fixed, :has(.enter)) {
+    animation: enter 480ms var(--ease-glide) backwards;
+  }
+  .page-enter > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .page-enter > :nth-child(3) {
+    animation-delay: 130ms;
+  }
+  .page-enter > :nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+
+  /* Menu do topo (ver src/app/MainNav.tsx). */
+  .nav-goo {
+    filter: url(#nav-goo) drop-shadow(0 0 0.6px rgba(32, 35, 31, 0.28))
+      drop-shadow(0 2px 4px rgba(32, 35, 31, 0.07));
+  }
+  .nav-ghost::before {
+    content: attr(data-label);
+    visibility: hidden;
+  }
+  /* A célula passa 8px de cada lado do item; o recorte diz até onde ela vai. */
+  .nav-cell {
+    --l: 5px;
+    --r: 5px;
+    --rl: 0px;
+    --rr: 0px;
+    position: absolute;
+    inset: -6px -8px;
+    background: #fff;
+    clip-path: inset(0 var(--r) 0 var(--l) round var(--rl) var(--rr) var(--rr) var(--rl));
+    /* Arranca devagar, para o pescoço da gota aparecer antes de romper. A cor
+       troca depressa: no meio do caminho ela é cinza e o texto some nela. */
+    transition:
+      clip-path 420ms cubic-bezier(0.6, 0, 0.2, 1),
+      background-color 120ms linear;
+  }
+  .nav-cell[data-active='true'] {
+    background: var(--color-green-deep);
+  }
+  .nav-cell[data-left='end'] {
+    --l: 2px;
+    --rl: 28px;
+  }
+  .nav-cell[data-right='end'] {
+    --r: 2px;
+    --rr: 28px;
+  }
+  .nav-cell[data-left='drop'] {
+    --l: 9px;
+    --rl: 28px;
+  }
+  .nav-cell[data-right='drop'] {
+    --r: 9px;
+    --rr: 28px;
+  }
+  .nav-cell[data-left='apart'] {
+    --l: 14px;
+    --rl: 28px;
+  }
+  .nav-cell[data-right='apart'] {
+    --r: 14px;
+    --rr: 28px;
+  }
+  .nav-link {
+    transition: color 120ms linear;
+  }
+  .nav-link.is-idle::before {
+    content: '';
+    position: absolute;
+    inset: 2px 7px;
+    border-radius: 999px;
+    transition: background-color 150ms ease;
+  }
+  @media (hover: hover) {
+    .nav-link.is-idle:hover::before {
+      background: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+
+  @keyframes enter-soft {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /**
+   * Toast e modal: entrada e saída declaradas aqui, no mesmo lugar, para
+   * serem simétricas de verdade — sai pelo caminho por onde entrou.
+   *
+   * Em CSS e não em utilitário do Tailwind porque `translate-y-*` e `scale-*`
+   * da v4 escrevem nas propriedades `translate` e `scale`, não em `transform`:
+   * uma transição declarada sobre `transform` não as pega, e o elemento
+   * sumiria sem se mover.
+   */
+  .toast-item {
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+  }
+  /* 'out' cobre os dois extremos: antes de entrar e durante a saída. O toast
+     entra e sai pelo mesmo caminho, por baixo. */
+  .toast-item[data-phase='out'] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .modal-surface {
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+  }
+  .modal-surface[data-phase='out'] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .modal-backdrop {
+    transition: opacity 220ms var(--ease-out);
+  }
+  .modal-backdrop[data-phase='out'] {
+    opacity: 0;
+  }
+
+
+  /**
+   * Menu rápido: o véu desfoca a página e os cartões descem do "+" em cascata.
+   * Na saída não há cascata: fechar tem que ser imediato.
+   */
+  .quick-veil {
+    background: rgb(255 248 250 / 0.6);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 160ms var(--ease-out),
+      visibility 0s 160ms;
+  }
+  .quick-menu {
+    visibility: hidden;
+    transition: visibility 0s 140ms;
+  }
+  .quick-veil[data-open='true'],
+  .quick-menu[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 240ms var(--ease-out),
+      visibility 0s;
+  }
+  .quick-plus {
+    transition: transform 260ms var(--ease-glide);
+  }
+  .quick-plus[data-open='true'] {
+    transform: rotate(45deg);
+  }
+  .quick-card {
+    background: rgb(255 255 255 / 0.88);
+    border: 1px solid rgb(32 35 31 / 0.09);
+    box-shadow: var(--shadow-card);
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+    transform-origin: 70% 0;
+    transition:
+      opacity 120ms var(--ease-out),
+      transform 140ms var(--ease-out),
+      background-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  .quick-menu[data-open='true'] .quick-card {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 220ms var(--ease-out) calc(var(--i) * 35ms),
+      transform 360ms var(--ease-glide) calc(var(--i) * 35ms),
+      background-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out);
+  }
+  .quick-icon {
+    color: var(--color-green-dark);
+    background: var(--color-sage-soft);
+    transition:
+      color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+  .quick-card:is(:focus-visible, :active) {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow-raised);
+  }
+  .quick-card:is(:focus-visible, :active) .quick-icon {
+    color: var(--color-pink);
+    background: var(--color-pink-soft);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .quick-card:hover {
+      background: #fff;
+      box-shadow: var(--shadow-raised);
+    }
+    .quick-card:hover .quick-icon {
+      color: var(--color-pink);
+      background: var(--color-pink-soft);
+    }
+  }
+
+  /**
+   * Focus Time: o anel viaja do centro até o canto e vira miniatura enquanto a
+   * régua aparece. Transição, não keyframe: dá para voltar no meio do caminho.
+   * `50cqw` é o meio do palco, seja qual for a largura do cartão.
+   */
+  .focus-stage {
+    container-type: inline-size;
+  }
+  .focus-ring {
+    transform: translateX(calc(50cqw - 93px));
+    transform-origin: 0 0;
+    transition: transform 380ms var(--ease-glide);
+  }
+  .focus-stage[data-choosing='true'] .focus-ring {
+    transform: translateX(0) scale(0.2366);
+  }
+  .focus-arc {
+    transition:
+      stroke-dashoffset 300ms linear,
+      stroke-width 380ms var(--ease-glide);
+  }
+  /* A miniatura precisa de traço mais grosso para continuar legível. */
+  .focus-stage[data-choosing='true'] .focus-arc {
+    stroke-width: 26px;
+  }
+  .focus-clock,
+  .focus-controls {
+    transition:
+      opacity 220ms var(--ease-out) 140ms,
+      visibility 0s;
+  }
+  .focus-chooser {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+      opacity 120ms var(--ease-out),
+      transform 120ms var(--ease-out),
+      visibility 0s 120ms;
+  }
+  .focus-stage[data-choosing='true'] .focus-chooser {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 240ms var(--ease-out) 120ms,
+      transform 320ms var(--ease-out) 120ms,
+      visibility 0s;
+  }
+  .focus-stage[data-choosing='true'] :is(.focus-clock, .focus-controls) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 100ms var(--ease-out),
+      visibility 0s 100ms;
+  }
+  .focus-stage[data-choosing='true'] .focus-trigger {
+    visibility: hidden;
+  }
+  .focus-trigger:not(:disabled) {
+    cursor: pointer;
+  }
+  .focus-trigger:focus-visible {
+    border-radius: 999px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .focus-trigger {
+      transition: background-color 150ms var(--ease-out);
+    }
+    .focus-trigger:not(:disabled):hover {
+      background-color: rgb(27 52 38 / 0.04);
+    }
+  }
+
+  /* Arrasto lateral é da régua; vertical continua rolando a página. */
+  .duration-ruler {
+    touch-action: pan-y;
+  }
+  .ruler-fade {
+    mask-image: linear-gradient(90deg, transparent, #000 28%, #000 72%, transparent);
+  }
+  .digit-roll {
+    display: inline-block;
+    animation: digit-roll 200ms var(--ease-out);
+  }
+  @keyframes digit-roll {
+    from {
+      opacity: 0;
+      filter: blur(5px);
+      transform: translateY(0.35em);
+    }
+  }
+
+  /* Espera a página parar de deslizar antes de mexer no que está dentro dela. */
+  :root {
+    --page-wait: 0ms;
+  }
+  :root.page-slides {
+    --page-wait: 320ms;
+  }
+
+  .progress-fill {
+    transform: translateX(-100%);
+  }
+  .progress-fill[data-seen='true'] {
+    transform: translateX(var(--to));
+    transition: transform 900ms var(--ease-glide);
+  }
+
+  .icon-pop {
+    animation: icon-pop 420ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+    animation-delay: calc(var(--enter-delay, 0ms) + var(--page-wait) + 160ms);
+  }
+  @keyframes icon-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7) rotate(-10deg);
+    }
+  }
+
+  .word-rise {
+    display: inline-block;
+    animation: word-rise 460ms var(--ease-out) backwards;
+    animation-delay: calc(var(--page-wait) + 140ms + var(--i) * 38ms);
+  }
+  @keyframes word-rise {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(0.5em);
+    }
+  }
+  .quote-bar {
+    animation: quote-bar 420ms var(--ease-out) backwards;
+    animation-delay: calc(var(--page-wait) + 60ms);
+  }
+  @keyframes quote-bar {
+    from {
+      transform: scaleY(0.2);
+      opacity: 0;
+    }
+  }
+
+  .wipe-in {
+    animation: wipe-in 900ms var(--ease-glide) backwards;
+    animation-delay: calc(var(--page-wait) + 200ms);
+  }
+  @keyframes wipe-in {
+    from {
+      clip-path: inset(0 100% 0 0 round 999px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 999px);
+    }
+  }
+
+  /* --at vai de 0 a 1 no eixo do tempo: 7 ou 90 dias levam o mesmo tempo. */
+  .chart-bar {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+  .chart-bars[data-seen='true'] .chart-bar {
+    transform: none;
+    transition:
+      transform 520ms var(--ease-glide) calc(var(--at) * 320ms),
+      background-color 150ms ease;
+  }
+
+  /* Painéis ancorados no canto direito do botão que os abriu. */
+  .pop-in {
+    transform-origin: top right;
+    animation: pop-in 180ms var(--ease-out);
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+    }
+  }
+
+  .collapse-rows {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 280ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+  .collapse-rows[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  /* Concluir: o check é traçado, um anel se abre e o título é riscado. Só na
+     mudança: o que já chega concluído nasce pronto. */
+  .check-mark path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+  [aria-checked='true'] > .check-mark path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 260ms var(--ease-out) 60ms;
+  }
+  .check-box::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--color-green-dark);
+    border-radius: 999px;
+    opacity: 0.55;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .check-box[aria-checked='true']::after {
+    opacity: 0;
+    visibility: visible;
+    transform: scale(1.9);
+    transition:
+      transform 480ms var(--ease-out),
+      opacity 480ms var(--ease-out);
+  }
+  .strike {
+    background: linear-gradient(currentColor, currentColor) 0 55% / 0% 1px no-repeat;
+    transition: background-size 320ms var(--ease-out);
+  }
+  .strike[data-done='true'] {
+    background-size: 100% 1px;
+  }
+
+  /* Uma vez, ao abrir, e só se houver lembrete pendente. */
+  .bell-ring {
+    transform-origin: 50% 10%;
+    animation: bell-ring 900ms ease-in-out 900ms;
+  }
+  @keyframes bell-ring {
+    20% {
+      transform: rotate(14deg);
+    }
+    40% {
+      transform: rotate(-11deg);
+    }
+    60% {
+      transform: rotate(7deg);
+    }
+    80% {
+      transform: rotate(-4deg);
+    }
+  }
+
+  .hover-swing,
+  .hover-turn,
+  .hover-right,
+  .hover-up-right {
+    transition: transform 220ms var(--ease-out);
+  }
+  .hover-swing {
+    transform-origin: 50% 10%;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover > .hover-swing {
+      transform: rotate(12deg);
+    }
+    button:hover > .hover-turn {
+      transform: rotate(90deg);
+    }
+    button:hover > .hover-right {
+      transform: translateX(4px);
+    }
+    :is(button, .group):hover .hover-up-right {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  .confetti > span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 13px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti 1500ms cubic-bezier(0.16, 0.8, 0.4, 1) 120ms;
+  }
+  @keyframes confetti {
+    from {
+      opacity: 1;
+      transform: scale(0.5);
+    }
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--x), calc(var(--y) + 120px)) rotate(var(--giro));
+    }
+  }
+
+  /** Elevação no hover, só em ponteiro fino: toque dispara hover falso. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-lift {
+      transition:
+        transform 200ms var(--ease-out),
+        box-shadow 200ms var(--ease-out);
+    }
+    .card-lift:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Troca de página (ver src/app/usePageTransition.ts), a partir de "Different
+   easing" do Codrops: a nova sai na frente e a antiga demora a reagir, como se fosse empurrada. No original as páginas são opacas;
+   aqui são cartões sobre a textura, então a antiga some no caminho para as duas
+   não se misturarem. O nome só existe durante a troca: fixo, ele prenderia os
+   diálogos da página embaixo do cabeçalho. */
+.page-changing main {
+  view-transition-name: page;
+}
+.page-slides :is(.enter, .page-enter > *) {
+  animation: none !important;
+}
+::view-transition-group(page) {
+  animation: none;
+  /* Corta só em cima: quem vem do alto passa por trás do cabeçalho. */
+  clip-path: inset(0 -100vw -300vh -100vw);
+}
+::view-transition-old(page),
+::view-transition-new(page) {
+  /* O padrão soma a luz das duas fotos, que aqui ficam em lugares diferentes. */
+  mix-blend-mode: normal;
+}
+::view-transition-old(page) {
+  animation:
+    page-out-right 760ms cubic-bezier(0.45, 0, 0.15, 1) both,
+    page-fade 260ms ease-out both;
+}
+::view-transition-new(page) {
+  animation: page-in-left 700ms cubic-bezier(0.45, 0.05, 0.15, 1) both;
+}
+:root[data-page-from='right']::view-transition-old(page) {
+  animation-name: page-out-left, page-fade;
+}
+:root[data-page-from='right']::view-transition-new(page) {
+  animation-name: page-in-right;
+}
+:root[data-page-from='top']::view-transition-old(page) {
+  animation-name: page-out-down, page-fade;
+}
+:root[data-page-from='top']::view-transition-new(page) {
+  /* Página alta: só a primeira tela viaja, senão o fim dela já apareceria. */
+  clip-path: inset(0 -40px calc(100% - 100vh) -40px);
+  animation-name: page-in-top;
+}
+/* --page-scroll mantém a foto antiga onde ela estava na tela, já que a página
+   nova abre no topo. */
+@keyframes page-out-right {
+  from {
+    transform: translate(0, calc(var(--page-scroll, 0px) * -1));
+  }
+  to {
+    transform: translate(100vw, calc(var(--page-scroll, 0px) * -1));
+  }
+}
+@keyframes page-out-left {
+  from {
+    transform: translate(0, calc(var(--page-scroll, 0px) * -1));
+  }
+  to {
+    transform: translate(-100vw, calc(var(--page-scroll, 0px) * -1));
+  }
+}
+@keyframes page-out-down {
+  from {
+    transform: translateY(calc(var(--page-scroll, 0px) * -1));
+  }
+  to {
+    transform: translateY(calc(100vh - var(--page-scroll, 0px)));
+  }
+}
+@keyframes page-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in-left {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+@keyframes page-in-right {
+  from {
+    transform: translateX(100vw);
+  }
+}
+@keyframes page-in-top {
+  from {
+    transform: translateY(-100vh);
+  }
+}
+::view-transition {
+  /* A camada da transição não pode engolir o próximo clique. */
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
+}
+::view-transition-group(*) {
+  z-index: 1;
+}
+::view-transition-group(root) {
+  z-index: 0;
+}
+/* O menu fica de fora da foto: sem isto, o antigo apareceria fantasma por cima
+   da gota se soltando. */
+.page-changing .nav-bar {
+  view-transition-name: nav-bar;
+}
+::view-transition-group(nav-bar),
+::view-transition-new(nav-bar) {
+  animation: none;
+}
+::view-transition-old(nav-bar) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Menos movimento, não zero: o que ajuda a entender a mudança continua,
+     sem deslocamento. */
+  .enter,
+  .page-enter > :not(.enter, .fixed, :has(.enter)) {
+    animation: enter-soft 200ms ease backwards !important;
+  }
+  .toast-item,
+  .modal-surface,
+  .modal-backdrop {
+    transition-duration: 200ms !important;
+  }
+  .card-lift:hover {
+    transform: none !important;
+  }
+  .focus-clock,
+  .focus-controls,
+  .focus-chooser {
+    transform: none !important;
+    transition-duration: 200ms !important;
+  }
+  .digit-roll,
+  .icon-pop,
+  .word-rise,
+  .quote-bar,
+  .wipe-in,
+  .bell-ring,
+  .confetti > span {
+    animation: none !important;
+  }
+  .pop-in {
+    animation: enter-soft 180ms ease !important;
+  }
+  .progress-fill,
+  .chart-bar,
+  .check-mark path {
+    transition: none !important;
+  }
+  .check-box::after {
+    display: none;
+  }
+  button .hover-swing,
+  button .hover-turn,
+  button .hover-right,
+  .hover-up-right {
+    transform: none !important;
+  }
+  .quick-veil,
+  .quick-card {
+    transform: none !important;
+    transition-duration: 200ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Impressão
+   ---------------------------------------------------------------------------
+   O PDF do relatório sai daqui: o navegador imprime, a usuária escolhe
+   "Salvar como PDF". Três coisas precisam ser ditas explicitamente, senão o
+   resultado sai pior que a tela:
+
+   1. O navegador economiza tinta por padrão e apaga fundos — as barras de
+      progresso sumiriam, que é justamente o conteúdo.
+   2. Sem `break-inside`, um cartão é partido ao meio na virada da folha.
+   3. A moldura do aplicativo (navegação, rodapé, botões) não tem o que fazer
+      num documento impresso.
+   --------------------------------------------------------------------------- */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    /* Sem isto o Chrome descarta as barras e as tarjas coloridas. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A moldura do app e tudo que é controle de tela. O cabeçalho e o rodapé
+     carregam `no-print` no próprio Layout: seletor por posição na árvore
+     quebra em silêncio na primeira mudança de marcação. */
+  .no-print {
+    display: none !important;
+  }
+
+  /* A textura rosa do fundo é decoração de tela; no papel vira mancha. */
+  body::before,
+  body::after {
+    display: none !important;
+  }
+
+  main#conteudo {
+    padding: 0 !important;
+  }
+
+  /* Nenhum bloco do relatório parte no meio da folha. */
+  .report-block,
+  .report-head,
+  .report-block > div > div,
+  .report-foot {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Sombra e desfoque viram cinza sujo no papel. */
+  .report * {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Links do relatório mostram o destino, já que no papel não se clica. */
+  .report a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 10px;
+    color: #666;
+    word-break: break-all;
+  }
+
+  /* Animação de entrada não faz sentido e pode imprimir um quadro vazio. */
+  .enter,
+  .page-enter > *,
+  :is(.icon-pop, .word-rise, .quote-bar, .wipe-in) {
+    animation: none !important;
+  }
+  .progress-fill {
+    transform: translateX(var(--to)) !important;
+    transition: none !important;
+  }
+  .chart-bar {
+    transform: none !important;
+    transition: none !important;
+  }
+}
