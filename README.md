@@ -34,6 +34,8 @@ A aplicação sobe em `http://localhost:5180`.
 
 ## No ar
 
+**https://learning-hub-delta-eight.vercel.app**
+
 O deploy da Vercel (`vercel.json`) liga `VITE_DEMO_FIRST`: a primeira visita abre
 no modo demonstração, com dados de exemplo e um aviso. **Sair da demonstração**
 começa um uso próprio, salvo só naquele navegador.
